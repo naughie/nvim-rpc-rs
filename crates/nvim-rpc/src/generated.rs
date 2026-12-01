@@ -1,4 +1,4 @@
-//! Generated from Neovim 0.12.6 API metadata.
+//! Generated from Neovim 0.12.7 API metadata.
 #![allow(deprecated)]
 use crate::api_types::encode::Like;
 use crate::sys;

@@ -1,7 +1,7 @@
-//! Generated from Neovim 0.12.6 API metadata.
+//! Generated from Neovim 0.12.7 API metadata.
 #![allow(deprecated)]
 /// Neovim version used to generate these descriptors, as `(major, minor, patch)`.
-pub const VERSION: (u16, u16, u16) = (0u16, 12u16, 6u16);
+pub const VERSION: (u16, u16, u16) = (0u16, 12u16, 7u16);
 /// API level reported by the Neovim used for generation.
 pub const API_LEVEL: i64 = 14i64;
 /// Oldest API level supported by the Neovim used for generation.
