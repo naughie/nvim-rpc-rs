@@ -1,5 +1,8 @@
 # nvim-rpc-ui
 
+[![crates.io](https://img.shields.io/crates/v/nvim-rpc-ui.svg)](https://crates.io/crates/nvim-rpc-ui)
+[![docs.rs](https://docs.rs/nvim-rpc-ui/badge.svg)](https://docs.rs/nvim-rpc-ui)
+
 Neovim UI integration for Rust applications. Implement `Backend` for your GUI
 or terminal toolkit to draw grids, highlights, the cursor, and external widgets.
 Connections use the `nvim-rpc-plugin` client and RPC dispatcher.
