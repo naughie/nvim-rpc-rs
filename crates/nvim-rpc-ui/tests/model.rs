@@ -703,7 +703,7 @@ fn shell_cursor_below_default_grid_preserves_redraw_progress() {
 
 #[test]
 fn rejects_other_out_of_bounds_grid_cursor_moves() {
-    for (id, row, col) in [(1, 25, 0), (1, 24, 1), (1, 23, 80), (2, 24, 0)] {
+    for (id, row, col) in [(1, 25, 0), (1, 24, 1), (1, 23, 80), (2, 25, 0), (2, 24, 1)] {
         let mut model = Model::default();
         let result = replay(
             &mut model,
