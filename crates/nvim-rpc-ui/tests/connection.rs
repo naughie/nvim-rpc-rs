@@ -40,7 +40,7 @@ async fn send_ui(peer: &mut (impl AsyncWrite + Unpin), method: &str, params: imp
 }
 
 #[tokio::test]
-async fn cursor_below_window_grid_keeps_redraw_and_rpc_available() {
+async fn off_grid_cursor_reports_keep_redraw_and_rpc_available() {
     use nvim_rpc::mp::encode::primitive::Nil;
 
     timeout(Duration::from_secs(2), async {
@@ -54,7 +54,6 @@ async fn cursor_below_window_grid_keeps_redraw_and_rpc_available() {
             (
                 ("grid_resize", (1, 80, 24)),
                 ("grid_resize", (2, 80, 22)),
-                ("grid_resize", (3, 80, 24)),
                 ("grid_cursor_goto", (2, 21, 79)),
                 ("flush", ()),
             ),
@@ -68,7 +67,7 @@ async fn cursor_below_window_grid_keeps_redraw_and_rpc_available() {
             &mut peer,
             "redraw",
             (
-                ("grid_cursor_goto", (2, 22, 0)),
+                ("grid_cursor_goto", (2, 22, 0), (2, 21, 80), (2, 21, -1)),
                 ("bell", ()),
                 ("flush", ()),
             ),

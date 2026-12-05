@@ -74,8 +74,8 @@ impl Model {
     ///
     /// Supply a checkpoint from the same running Neovim process and UI
     /// configuration. The model uses saved grid contents and highlight
-    /// definitions when new events refer to them. A viewport for the same grid
-    /// and window can also recover its saved placement and hidden state.
+    /// definitions when it needs them to apply new events. A viewport for the
+    /// same grid and window can also recover its saved placement and hidden state.
     /// Windows absent from the new stream remain outside frames. Command lines
     /// and external widgets are created by the new stream.
     ///

@@ -29,6 +29,10 @@ impl Reference {
         }
     }
 
+    pub(super) fn grid(&self, id: GridId) -> Option<&Grid> {
+        self.grids.get(&id).map(Arc::as_ref)
+    }
+
     pub(super) fn take_grid(&mut self, id: GridId) -> Option<Arc<Grid>> {
         self.grids.get(&id)?;
         Arc::make_mut(&mut self.grids).remove(&id)

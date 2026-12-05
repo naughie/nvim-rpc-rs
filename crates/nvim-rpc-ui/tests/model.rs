@@ -702,22 +702,58 @@ fn shell_cursor_below_default_grid_preserves_redraw_progress() {
 }
 
 #[test]
-fn rejects_other_out_of_bounds_grid_cursor_moves() {
-    for (id, row, col) in [(1, 25, 0), (1, 24, 1), (1, 23, 80), (2, 25, 0), (2, 24, 1)] {
+fn off_grid_cursor_reports_leave_an_unset_cursor_unchanged() {
+    // The message pager can report a column to the right of its grid. A
+    // clipped double-width character can put the cursor at column -1.
+    for (id, width, height, row, col) in [
+        (1, 80, 24, 24, 1),
+        (2, 80, 22, 25, 0),
+        (3, 12, 8, 7, 12),
+        (4, 1, 23, 0, -1),
+        (4, 1, 23, -1, 0),
+        (4, 1, 23, i64::MAX, i64::MIN),
+    ] {
         let mut model = Model::default();
-        let result = replay(
+        let frames = replay(
             &mut model,
             (
-                ("grid_resize", (id, 80, 24)),
+                ("grid_resize", (id, width, height)),
                 ("grid_cursor_goto", (id, row, col)),
+                ("bell", ()),
+                ("flush", ()),
             ),
-        );
-        assert!(
-            matches!(result, Err(ProtocolError::Invalid { event, reason: "cursor outside grid" }) if event == "grid_cursor_goto"),
-            "unexpected result for ({id}, {row}, {col})"
-        );
-        assert!(model.is_failed());
+        )
+        .unwrap_or_else(|e| panic!("unexpected error for ({id}, {row}, {col}): {e}"));
+
+        let [frame] = frames.as_slice() else {
+            panic!("expected one frame for ({id}, {row}, {col})");
+        };
+        assert!(frame.state.cursor.is_none());
+        assert!(!frame.damage.cursor);
+        assert!(matches!(frame.events.as_slice(), [Event::Bell]));
     }
+}
+
+#[test]
+fn cursor_reports_still_require_a_known_grid_and_integer_coordinates() {
+    let mut model = Model::default();
+    let result = replay(&mut model, (("grid_cursor_goto", (4, 0, -1)),));
+    assert!(matches!(
+        result,
+        Err(ProtocolError::Invalid { event, reason: "unknown grid" }) if event == "grid_cursor_goto"
+    ));
+    assert!(model.is_failed());
+
+    let mut model = Model::default();
+    let result = replay(
+        &mut model,
+        (
+            ("grid_resize", (1, 80, 24)),
+            ("grid_cursor_goto", (1, 0, "-1")),
+        ),
+    );
+    assert!(matches!(result, Err(ProtocolError::Decode(_))));
+    assert!(model.is_failed());
 }
 
 #[test]

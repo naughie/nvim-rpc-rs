@@ -110,6 +110,11 @@ pub struct State {
     pub default_colors: DefaultColors,
     pub placements: Arc<BTreeMap<GridId, GridPlacement>>,
     pub viewports: Arc<BTreeMap<GridId, WindowViewport>>,
+    /// The last accepted grid cursor position, if its grid still exists.
+    ///
+    /// A cursor update outside its known grid leaves this position unchanged.
+    /// A resize can leave the retained position outside the current grid.
+    /// Use [`Grid::cell()`] to check for a drawable cell.
     pub cursor: Option<Cursor>,
     pub cmdlines: Arc<BTreeMap<u64, Arc<Cmdline>>>,
     pub cmdline_block: Arc<Vec<Content>>,

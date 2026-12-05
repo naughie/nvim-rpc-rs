@@ -149,22 +149,26 @@ impl Model {
             }
             "grid_cursor_goto" => {
                 let id = grid_id(next(&mut a)?)?;
-                let row = index(next(&mut a)?)?;
-                let col = index(next(&mut a)?)?;
-                self.restore_grid(id)?;
+                let row = integer(next(&mut a)?)?;
+                let col = integer(next(&mut a)?)?;
                 let grid = self
                     .state
                     .grids
                     .get(&id)
+                    .map(Arc::as_ref)
+                    .or_else(|| self.reference.as_ref()?.grid(id))
                     .ok_or_else(|| bad(name, "unknown grid"))?;
+
+                // A cursor report can point outside the drawable cells. Keep
+                // the last accepted position if there is no cell to move to.
+                let (Ok(row), Ok(col)) = (usize::try_from(row), usize::try_from(col)) else {
+                    return Ok(());
+                };
                 if row >= grid.height || col >= grid.width {
-                    // Neovim can report column zero just below the grid when
-                    // entering Insert mode or before running a shell command.
-                    if row == grid.height && col == 0 {
-                        return Ok(());
-                    }
-                    return invalid(name, "cursor outside grid");
+                    return Ok(());
                 }
+
+                self.restore_grid(id)?;
                 Arc::make_mut(&mut self.state).cursor = Some(Cursor { grid: id, row, col });
                 self.damage.cursor = true;
             }

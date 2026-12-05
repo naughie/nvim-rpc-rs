@@ -638,6 +638,41 @@ fn uses_saved_cells_after_a_fresh_reference_and_never_replays_transient_widgets(
 }
 
 #[test]
+fn off_grid_cursor_report_leaves_checkpoint_grid_dormant() {
+    let limits = Limits {
+        max_grids: 1,
+        ..Limits::default()
+    };
+    let mut model = Model::new(limits);
+    redraw(&mut model, (("grid_resize", (4, 1, 1)), ("flush", ()))).unwrap();
+
+    let mut attached =
+        Model::with_checkpoint_reference(model.checkpoint().unwrap(), limits).unwrap();
+    let frames = redraw(
+        &mut attached,
+        (
+            ("grid_resize", (1, 1, 1)),
+            ("grid_cursor_goto", (1, 0, 0)),
+            ("flush", ()),
+            ("grid_cursor_goto", (4, 0, -1)),
+            ("flush", ()),
+            ("grid_destroy", (1,)),
+            ("grid_cursor_goto", (4, 0, 0)),
+            ("flush", ()),
+        ),
+    )
+    .unwrap();
+    let [before, ignored, restored]: [Frame; 3] = frames.try_into().unwrap();
+
+    assert!(Arc::ptr_eq(&before.state, &ignored.state));
+    assert_eq!(ignored.state.cursor.unwrap().grid, GridId(1));
+    assert!(!ignored.damage.cursor);
+    assert!(restored.state.grids.contains_key(&GridId(4)));
+    assert_eq!(restored.state.cursor.unwrap().grid, GridId(4));
+    assert!(restored.damage.cursor);
+}
+
+#[test]
 fn restores_matching_viewports_and_preserves_new_hides_closes_and_highlights() {
     let limits = Limits::default();
     let mut model = Model::new(limits);
