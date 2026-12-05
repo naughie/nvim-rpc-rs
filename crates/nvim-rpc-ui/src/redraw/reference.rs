@@ -29,6 +29,10 @@ impl Reference {
         }
     }
 
+    pub(super) fn grid(&self, id: GridId) -> Option<&Grid> {
+        self.grids.get(&id).map(Arc::as_ref)
+    }
+
     pub(super) fn take_grid(&mut self, id: GridId) -> Option<Arc<Grid>> {
         self.grids.get(&id)?;
         Arc::make_mut(&mut self.grids).remove(&id)
@@ -78,16 +82,21 @@ impl Reference {
         let mut cells = if self.grids.is_empty() {
             0
         } else {
-            live.grids.values().fold(0usize, |n, grid| {
-                n.saturating_add(grid.width.saturating_mul(grid.height))
-            })
+            live.grids
+                .values()
+                .try_fold(0usize, |n, grid| {
+                    n.checked_add(Grid::storage_slots(grid.width, grid.height)?)
+                })
+                .unwrap_or(usize::MAX)
         };
         for (&id, grid) in self.grids.iter() {
             if stored.grids.len() >= limits.max_grids {
                 break;
             }
-            let size = grid.width.saturating_mul(grid.height);
-            if size <= limits.max_cells.saturating_sub(cells) && !stored.grids.contains_key(&id) {
+            if let Some(size) = Grid::storage_slots(grid.width, grid.height)
+                && size <= limits.max_cells.saturating_sub(cells)
+                && !stored.grids.contains_key(&id)
+            {
                 Arc::make_mut(&mut Arc::make_mut(&mut stored).grids).insert(id, Arc::clone(grid));
                 cells = cells.saturating_add(size);
             }

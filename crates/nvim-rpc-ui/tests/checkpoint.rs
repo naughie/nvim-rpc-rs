@@ -638,6 +638,92 @@ fn uses_saved_cells_after_a_fresh_reference_and_never_replays_transient_widgets(
 }
 
 #[test]
+fn collapsed_grids_share_the_live_and_checkpoint_storage_budget() {
+    let limits = Limits {
+        max_cells: 3,
+        ..Limits::default()
+    };
+    let mut model = Model::new(limits);
+    let frames = redraw(
+        &mut model,
+        (
+            ("grid_resize", (2, 0, 2), (3, 20, 0)),
+            ("win_pos", (2, 1000, 0, 20, 0, 2), (3, 1001, 7, 0, 20, 0)),
+            ("grid_clear", (3,)),
+            ("grid_cursor_goto", (2, 0, 0)),
+            ("flush", ()),
+        ),
+    )
+    .unwrap();
+    let [frame]: [Frame; 1] = frames.try_into().unwrap();
+    assert!(frame.state.cursor.is_none());
+    assert_eq!(frame.state.grids[&GridId(2)].rows.len(), 2);
+    assert!(
+        frame.state.grids[&GridId(2)]
+            .rows
+            .iter()
+            .all(|r| r.cells.is_empty())
+    );
+    assert!(frame.state.grids[&GridId(3)].rows.is_empty());
+
+    let bytes = model.checkpoint().unwrap().encode().unwrap();
+    let tight = Limits {
+        max_cells: 1,
+        ..limits
+    };
+    assert!(matches!(
+        Checkpoint::decode(&bytes, tight, bytes.len()),
+        Err(CheckpointError::Limit("grid cells"))
+    ));
+    let checkpoint = Checkpoint::decode(&bytes, limits, bytes.len()).unwrap();
+    let mut attached = Model::with_checkpoint_reference(checkpoint, limits).unwrap();
+    redraw(&mut attached, (("grid_resize", (1, 2, 1)), ("flush", ()))).unwrap();
+    let combined = attached.checkpoint().unwrap();
+    assert!(!combined.state().grids.contains_key(&GridId(2)));
+    assert!(combined.state().grids.contains_key(&GridId(3)));
+
+    assert!(matches!(
+        redraw(&mut model, (("grid_resize", (4, 0, 2)),)),
+        Err(ProtocolError::Limit("grid cells"))
+    ));
+}
+
+#[test]
+fn off_grid_cursor_report_leaves_checkpoint_grid_dormant() {
+    let limits = Limits {
+        max_grids: 1,
+        ..Limits::default()
+    };
+    let mut model = Model::new(limits);
+    redraw(&mut model, (("grid_resize", (4, 1, 1)), ("flush", ()))).unwrap();
+
+    let mut attached =
+        Model::with_checkpoint_reference(model.checkpoint().unwrap(), limits).unwrap();
+    let frames = redraw(
+        &mut attached,
+        (
+            ("grid_resize", (1, 1, 1)),
+            ("grid_cursor_goto", (1, 0, 0)),
+            ("flush", ()),
+            ("grid_cursor_goto", (4, 0, -1)),
+            ("flush", ()),
+            ("grid_destroy", (1,)),
+            ("grid_cursor_goto", (4, 0, 0)),
+            ("flush", ()),
+        ),
+    )
+    .unwrap();
+    let [before, ignored, restored]: [Frame; 3] = frames.try_into().unwrap();
+
+    assert!(Arc::ptr_eq(&before.state, &ignored.state));
+    assert_eq!(ignored.state.cursor.unwrap().grid, GridId(1));
+    assert!(!ignored.damage.cursor);
+    assert!(restored.state.grids.contains_key(&GridId(4)));
+    assert_eq!(restored.state.cursor.unwrap().grid, GridId(4));
+    assert!(restored.damage.cursor);
+}
+
+#[test]
 fn restores_matching_viewports_and_preserves_new_hides_closes_and_highlights() {
     let limits = Limits::default();
     let mut model = Model::new(limits);

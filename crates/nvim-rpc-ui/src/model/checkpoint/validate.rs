@@ -1,8 +1,8 @@
 use super::CheckpointError;
 
 use crate::model::{
-    Content, GridId, GridPlacementKind, HighlightAttributes, HighlightId, Limits, ModeInfo,
-    PopupAnchor, State, Value,
+    Content, Grid, GridId, GridPlacementKind, HighlightAttributes, HighlightId, Limits, ModeInfo,
+    PopupAnchor, State, Value, cmdline_position,
 };
 
 type Result = std::result::Result<(), CheckpointError>;
@@ -37,14 +37,12 @@ impl Validate {
         let mut total = 0usize;
         for (&id, grid) in state.grids.iter() {
             grid_id(id)?;
-            size(grid.width)?;
-            size(grid.height)?;
+            index(grid.width)?;
+            index(grid.height)?;
             self.collection(grid.width)?;
             self.collection(grid.height)?;
 
-            total = grid
-                .width
-                .checked_mul(grid.height)
+            total = Grid::storage_slots(grid.width, grid.height)
                 .and_then(|count| total.checked_add(count))
                 .filter(|&count| count <= self.0.max_cells)
                 .ok_or(CheckpointError::Limit("grid cells"))?;
@@ -82,8 +80,8 @@ impl Validate {
             grid_id(id)?;
             match &placement.kind {
                 GridPlacementKind::Normal { width, height, .. } => {
-                    size(*width)?;
-                    size(*height)?;
+                    index(*width)?;
+                    index(*height)?;
                 }
                 GridPlacementKind::Floating {
                     anchor,
@@ -305,13 +303,6 @@ fn index(index: usize) -> Result {
     Ok(())
 }
 
-fn size(size: usize) -> Result {
-    if size == 0 {
-        return Err(CheckpointError::Invalid("zero size"));
-    }
-    index(size)
-}
-
 fn grid_id(id: GridId) -> Result {
     if id.0 <= 0 {
         return Err(CheckpointError::Invalid("grid id"));
@@ -345,17 +336,7 @@ fn selection(selected: Option<usize>, count: usize) -> Result {
 
 fn command_position(content: &Content, pos: usize) -> Result {
     index(pos)?;
-    let mut remaining = pos;
-    for chunk in content {
-        if let Some(n) = remaining.checked_sub(chunk.text.len()) {
-            remaining = n;
-        } else if chunk.text.is_char_boundary(remaining) {
-            return Ok(());
-        } else {
-            return Err(CheckpointError::Invalid("command-line position"));
-        }
-    }
-    if remaining != 0 {
+    if cmdline_position(content, pos) != pos {
         return Err(CheckpointError::Invalid("command-line position"));
     }
     Ok(())
@@ -366,7 +347,7 @@ mod tests {
     use super::super::{Checkpoint, MAX_VALUE_DEPTH};
     use super::*;
 
-    use crate::model::{Cell, Cursor, Grid, Row};
+    use crate::model::{Cell, Cursor, Row};
 
     use std::collections::BTreeMap;
     use std::sync::Arc;

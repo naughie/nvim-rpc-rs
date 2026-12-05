@@ -37,15 +37,6 @@ pub(super) fn index(v: Obj<'_>) -> Result<usize> {
     usize::try_from(integer(v)?).map_err(|_| bad("redraw", "negative or overflowing index"))
 }
 
-pub(super) fn size(v: Obj<'_>) -> Result<usize> {
-    let n = index(v)?;
-    if n == 0 {
-        invalid("redraw", "zero size")
-    } else {
-        Ok(n)
-    }
-}
-
 pub(super) fn boolean(v: Obj<'_>) -> Result<bool> {
     <bool as Decode<types::Bool, _>>::decode(v).map_err(Into::into)
 }
@@ -64,11 +55,14 @@ pub(super) fn float(v: Obj<'_>) -> Result<f64> {
 }
 
 pub(super) fn grid_id(v: Obj<'_>) -> Result<GridId> {
-    let id = integer(v)?;
-    if id <= 0 {
-        invalid("redraw", "invalid grid id")
-    } else {
-        Ok(GridId(id))
+    optional_grid_id(v)?.ok_or_else(|| bad("redraw", "invalid grid id"))
+}
+
+pub(super) fn optional_grid_id(v: Obj<'_>) -> Result<Option<GridId>> {
+    match integer(v)? {
+        0 => Ok(None),
+        id if id > 0 => Ok(Some(GridId(id))),
+        _ => invalid("redraw", "invalid grid id"),
     }
 }
 
@@ -331,26 +325,6 @@ pub(super) fn contents(v: Obj<'_>, limits: Limits) -> Result<Vec<Content>> {
     let a = array(v)?;
     bounded_len(a.len(), limits)?;
     a.map(|v| content(v, limits)).collect()
-}
-
-pub(super) fn check_position(content: &Content, pos: usize) -> Result<()> {
-    let mut remaining = pos;
-    for chunk in content {
-        if remaining <= chunk.text.len() {
-            return if chunk.text.is_char_boundary(remaining) {
-                Ok(())
-            } else {
-                invalid("cmdline", "cursor is not on a UTF-8 boundary")
-            };
-        }
-        // The returning branch above covers remaining <= chunk.text.len().
-        remaining -= chunk.text.len();
-    }
-    if remaining == 0 {
-        Ok(())
-    } else {
-        invalid("cmdline", "cursor outside content")
-    }
 }
 
 pub(super) fn selected(v: Obj<'_>, count: usize) -> Result<Option<usize>> {

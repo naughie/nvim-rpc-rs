@@ -5,6 +5,7 @@ pub use grid::{Cell, Cursor, Grid, GridId, GridPlacement, GridPlacementKind, Row
 mod style;
 pub use style::{DefaultColors, Highlight, HighlightAttributes, HighlightId};
 mod widgets;
+pub(crate) use widgets::cmdline_position;
 pub use widgets::{
     BufferItem, Chunk, Cmdline, CompletionItem, Content, HistoryEntry, Message, Messages,
     PopupAnchor, Popupmenu, Tab, Tabline, Wildmenu,
@@ -57,6 +58,7 @@ pub struct Limits {
     /// a full repaint rather than returning a protocol error.
     pub max_grids: usize,
     /// Maximum total number of cells across all current grids.
+    /// Each row in a zero-width grid counts as one cell for this limit.
     pub max_cells: usize,
     /// Maximum byte length of an individual string, binary value, or extension.
     pub max_string_bytes: usize,
@@ -110,6 +112,11 @@ pub struct State {
     pub default_colors: DefaultColors,
     pub placements: Arc<BTreeMap<GridId, GridPlacement>>,
     pub viewports: Arc<BTreeMap<GridId, WindowViewport>>,
+    /// The last accepted grid cursor position, if its grid still exists.
+    ///
+    /// A cursor update outside its known grid leaves this position unchanged.
+    /// A resize can leave the retained position outside the current grid.
+    /// Use [`Grid::cell()`] to check for a drawable cell.
     pub cursor: Option<Cursor>,
     pub cmdlines: Arc<BTreeMap<u64, Arc<Cmdline>>>,
     pub cmdline_block: Arc<Vec<Content>>,

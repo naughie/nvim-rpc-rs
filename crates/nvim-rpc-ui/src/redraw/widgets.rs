@@ -15,7 +15,7 @@ impl Model {
             "cmdline_show" => {
                 let content = content(next(&mut a)?, limits)?;
                 let pos = index(next(&mut a)?)?;
-                check_position(&content, pos)?;
+                let pos = cmdline_position(&content, pos);
                 let firstc = text(next(&mut a)?, limits)?;
                 let prompt = match next(&mut a)? {
                     Object::Bool(false) => Arc::from(""),
@@ -47,7 +47,7 @@ impl Model {
                 let cmd = Arc::make_mut(&mut Arc::make_mut(&mut self.state).cmdlines)
                     .get_mut(&level)
                     .ok_or_else(|| bad(name, "unknown cmdline level"))?;
-                check_position(&cmd.content, pos)?;
+                let pos = cmdline_position(&cmd.content, pos);
                 Arc::make_mut(cmd).pos = pos;
                 self.damage.widgets = true;
             }

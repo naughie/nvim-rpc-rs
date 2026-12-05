@@ -20,8 +20,10 @@ pub type Content = Vec<Chunk>;
 
 /// A command line at one nesting level.
 ///
-/// `pos` is a UTF-8 byte offset into the concatenated content. Multiple command
-/// lines can be active when Neovim prompts for input during command evaluation.
+/// `pos` is a UTF-8 byte offset into the concatenated display content. The model
+/// rounds the reported position down to a character boundary and caps it at the
+/// end of the displayed text. Multiple command lines can be active when Neovim
+/// prompts for input during command evaluation.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Cmdline {
     pub content: Content,
@@ -32,6 +34,24 @@ pub struct Cmdline {
     pub level: u64,
     pub hl_id: Option<i64>,
     pub special: Option<(Arc<str>, bool)>,
+}
+
+pub(crate) fn cmdline_position(content: &[Chunk], pos: usize) -> usize {
+    let mut remaining = pos;
+    for chunk in content {
+        let text = &*chunk.text;
+        if remaining <= text.len() {
+            // The loop only subtracts from remaining, so remaining <= pos.
+            // Rounding down subtracts no more than remaining.
+            return pos - (remaining - text.floor_char_boundary(remaining));
+        }
+        // The offset exceeds this chunk's length, so the subtraction fits.
+        remaining -= text.len();
+    }
+
+    // The cursor can refer to the unmasked input behind the displayed text.
+    // The remaining offset is the excess beyond the end of that text.
+    pos - remaining
 }
 
 /// The completion popup's position in a grid or external command line.

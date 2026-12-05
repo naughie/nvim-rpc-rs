@@ -208,6 +208,160 @@ return not vim.api.nvim_win_is_valid(win)
         .unwrap();
 }
 
+async fn named_buffer_session() -> Embedded {
+    let mut command =
+        tokio::process::Command::new(std::env::var_os("NVIM_BIN").expect("set NVIM_BIN"));
+    command.args(["-u", "NONE", "-i", "NONE", "-n"]);
+    let options = UiOptions {
+        rgb: true,
+        ext_linegrid: true,
+        ext_multigrid: true,
+        ext_hlstate: true,
+        ext_cmdline: true,
+        ext_popupmenu: true,
+        ext_tabline: true,
+        ext_wildmenu: true,
+        ext_messages: true,
+        ext_termcolors: true,
+    };
+    let editor = Embedded::spawn(&mut command, 287, 67, options)
+        .await
+        .unwrap();
+    editor
+        .client()
+        .command("execute 'lcd' fnameescape(fnamemodify(tempname(), ':h'))")
+        .await
+        .unwrap();
+
+    editor
+}
+
+async fn wait_for_edit(editor: &mut Embedded, col: i64, mode: &str) {
+    loop {
+        let frame = editor.frames().recv().await.unwrap().unwrap();
+        if frame.state.mode.name.as_ref() == mode
+            && frame.state.viewports.values().any(|window| {
+                window.line_count == 67 && window.curline == 66 && window.curcol == col
+            })
+        {
+            return;
+        }
+    }
+}
+
+#[tokio::test]
+#[ignore = "requires NVIM_BIN pointing to Neovim"]
+async fn live_repeated_insertion_in_named_buffer_keeps_ui_and_rpc_available() {
+    for (options, repeat, append) in [
+        (None, 286, false),
+        (None, 285, true),
+        // Entering Insert mode here reports the rightmost column below the grid.
+        (Some("set scrolloff=1 rightleft"), 285, true),
+    ] {
+        timeout(Duration::from_secs(15), async {
+            let mut editor = named_buffer_session().await;
+            let client = editor.client().clone();
+            if let Some(options) = options {
+                client.command(options).await.unwrap();
+            }
+            client.input(":e a<CR>").await.unwrap();
+            client.input("oa<Esc>65.").await.unwrap();
+            wait_for_edit(&mut editor, 0, "normal").await;
+
+            client.input(&format!("aa<Esc>{repeat}.")).await.unwrap();
+            wait_for_edit(&mut editor, repeat + 1, "normal").await;
+            if append {
+                client.input("a").await.unwrap();
+                wait_for_edit(&mut editor, repeat + 2, "insert").await;
+            }
+            client.input("<Esc>0").await.unwrap();
+            wait_for_edit(&mut editor, 0, "normal").await;
+
+            let name = client
+                .nvim()
+                .request::<api::NvimEval, String>(("expand('%:t')",))
+                .await
+                .unwrap();
+            let line = client
+                .nvim()
+                .request::<api::NvimGetCurrentLine, String>(())
+                .await
+                .unwrap();
+            assert_eq!(name, "a");
+            assert_eq!(line, "a".repeat(usize::try_from(repeat + 2).unwrap()));
+
+            client.command("qa!").await.unwrap();
+            assert!(editor.wait().await.unwrap().success());
+        })
+        .await
+        .unwrap_or_else(|_| panic!("redraw or RPC stalled for {:?}", (options, repeat, append)));
+    }
+}
+
+#[tokio::test]
+#[ignore = "requires NVIM_BIN pointing to Neovim"]
+async fn live_collapsed_splits_keep_ui_and_rpc_available() {
+    use nvim_rpc_ui::GridPlacementKind;
+
+    let mut command =
+        tokio::process::Command::new(std::env::var_os("NVIM_BIN").expect("set NVIM_BIN"));
+    command.args(["-u", "NONE", "-i", "NONE", "-n"]);
+    let options = UiOptions {
+        ext_linegrid: true,
+        ext_multigrid: true,
+        ..Default::default()
+    };
+
+    timeout(Duration::from_secs(15), async {
+        let mut editor = Embedded::spawn(&mut command, 20, 8, options).await.unwrap();
+        let client = editor.client().clone();
+
+        for (command, horizontal) in [
+            (
+                "set winminheight=0 winheight=1 laststatus=0 | split | wincmd _",
+                true,
+            ),
+            (
+                "set winminwidth=0 winwidth=1 laststatus=0 | vsplit | wincmd |",
+                false,
+            ),
+        ] {
+            client.command(command).await.unwrap();
+
+            loop {
+                let frame = editor.frames().recv().await.unwrap().unwrap();
+                if frame.state.grids.iter().any(|(id, grid)| {
+                    let collapsed = if horizontal {
+                        grid.height == 0
+                    } else {
+                        grid.width == 0
+                    };
+                    collapsed
+                        && matches!(
+                            frame.state.placements.get(id).map(|p| &p.kind),
+                            Some(GridPlacementKind::Normal { width, height, .. })
+                                if (*width, *height) == (grid.width, grid.height)
+                        )
+                }) {
+                    break;
+                }
+            }
+
+            let windows = client
+                .nvim()
+                .request::<api::NvimEval, i64>(("winnr('$')",))
+                .await
+                .unwrap();
+            assert_eq!(windows, 2);
+            client.command("only").await.unwrap();
+        }
+
+        editor.shutdown().await.unwrap();
+    })
+    .await
+    .expect("collapsed split interrupted UI or RPC delivery");
+}
+
 #[tokio::test]
 #[ignore = "requires NVIM_BIN pointing to Neovim"]
 async fn live_implicit_linegrid_and_natural_exit_are_reaped() {

@@ -241,6 +241,29 @@ fn cmdline_nesting_popup_byte_anchor_and_wildmenu_are_retained() {
 }
 
 #[test]
+fn cmdline_positions_fit_the_displayed_text() {
+    let mut model = Model::default();
+    let frames = replay(
+        &mut model,
+        (
+            ("cmdline_show", (((0, "*"),), 2, "", "Prompt: ", 0, 1)),
+            ("flush", ()),
+            ("cmdline_show", (((0, "x"), (1, "界y")), 2, ":", "", 0, 1)),
+            ("flush", ()),
+            ("cmdline_pos", (3, 1)),
+            ("flush", ()),
+            ("cmdline_pos", (4, 1)),
+            ("flush", ()),
+        ),
+    )
+    .unwrap();
+
+    let positions: Vec<_> = frames.iter().map(|f| f.state.cmdlines[&1].pos).collect();
+    assert_eq!(positions, [1, 1, 1, 4]);
+    assert!(frames.iter().all(|f| f.damage.widgets));
+}
+
+#[test]
 fn messages_preserve_channels_replace_append_and_history() {
     let mut model = Model::default();
     let frames = replay(
@@ -484,7 +507,7 @@ fn malformed_known_calls_poison_model_without_panics() {
     assert!(
         replay(
             &mut m,
-            (("cmdline_show", (((0, "日"),), 1, ":", "", 0, 1)),)
+            (("cmdline_show", (((0, "日"),), -1, ":", "", 0, 1)),)
         )
         .is_err()
     );
@@ -492,6 +515,42 @@ fn malformed_known_calls_poison_model_without_panics() {
     assert!(matches!(
         replay(&mut m, (("put", ("x",)),)),
         Err(ProtocolError::LegacyGrid)
+    ));
+}
+
+#[test]
+fn message_grid_position_requires_an_assigned_id() {
+    let mut model = Model::default();
+    let frames = replay(
+        &mut model,
+        (
+            ("msg_set_pos", (0, 23, false, " ", 0, 0)),
+            ("flush", ()),
+            ("grid_resize", (3, 80, 24)),
+            ("msg_set_pos", (3, 23, true, " ", 200, 1)),
+            ("flush", ()),
+        ),
+    )
+    .unwrap();
+    let [before, after]: [Frame; 2] = frames.try_into().unwrap();
+
+    assert!(before.state.placements.is_empty());
+    assert!(!before.damage.layout);
+    assert!(matches!(
+        after.state.placements[&GridId(3)].kind,
+        GridPlacementKind::Message {
+            row: 23,
+            scrolled: true,
+            ..
+        }
+    ));
+
+    assert!(matches!(
+        replay(&mut model, (("msg_set_pos", (-1, 23, false, " ")),)),
+        Err(ProtocolError::Invalid {
+            reason: "invalid grid id",
+            ..
+        })
     ));
 }
 
@@ -702,22 +761,58 @@ fn shell_cursor_below_default_grid_preserves_redraw_progress() {
 }
 
 #[test]
-fn rejects_other_out_of_bounds_grid_cursor_moves() {
-    for (id, row, col) in [(1, 25, 0), (1, 24, 1), (1, 23, 80), (2, 25, 0), (2, 24, 1)] {
+fn off_grid_cursor_reports_leave_an_unset_cursor_unchanged() {
+    // The message pager can report a column to the right of its grid. A
+    // clipped double-width character can put the cursor at column -1.
+    for (id, width, height, row, col) in [
+        (1, 80, 24, 24, 1),
+        (2, 80, 22, 25, 0),
+        (3, 12, 8, 7, 12),
+        (4, 1, 23, 0, -1),
+        (4, 1, 23, -1, 0),
+        (4, 1, 23, i64::MAX, i64::MIN),
+    ] {
         let mut model = Model::default();
-        let result = replay(
+        let frames = replay(
             &mut model,
             (
-                ("grid_resize", (id, 80, 24)),
+                ("grid_resize", (id, width, height)),
                 ("grid_cursor_goto", (id, row, col)),
+                ("bell", ()),
+                ("flush", ()),
             ),
-        );
-        assert!(
-            matches!(result, Err(ProtocolError::Invalid { event, reason: "cursor outside grid" }) if event == "grid_cursor_goto"),
-            "unexpected result for ({id}, {row}, {col})"
-        );
-        assert!(model.is_failed());
+        )
+        .unwrap_or_else(|e| panic!("unexpected error for ({id}, {row}, {col}): {e}"));
+
+        let [frame] = frames.as_slice() else {
+            panic!("expected one frame for ({id}, {row}, {col})");
+        };
+        assert!(frame.state.cursor.is_none());
+        assert!(!frame.damage.cursor);
+        assert!(matches!(frame.events.as_slice(), [Event::Bell]));
     }
+}
+
+#[test]
+fn cursor_reports_still_require_a_known_grid_and_integer_coordinates() {
+    let mut model = Model::default();
+    let result = replay(&mut model, (("grid_cursor_goto", (4, 0, -1)),));
+    assert!(matches!(
+        result,
+        Err(ProtocolError::Invalid { event, reason: "unknown grid" }) if event == "grid_cursor_goto"
+    ));
+    assert!(model.is_failed());
+
+    let mut model = Model::default();
+    let result = replay(
+        &mut model,
+        (
+            ("grid_resize", (1, 80, 24)),
+            ("grid_cursor_goto", (1, 0, "-1")),
+        ),
+    );
+    assert!(matches!(result, Err(ProtocolError::Decode(_))));
+    assert!(model.is_failed());
 }
 
 #[test]
