@@ -13,8 +13,8 @@ impl Model {
         match name {
             "grid_resize" => {
                 let id = grid_id(next(&mut a)?)?;
-                let width = size(next(&mut a)?)?;
-                let height = size(next(&mut a)?)?;
+                let width = index(next(&mut a)?)?;
+                let height = index(next(&mut a)?)?;
                 bounded_len(width, limits)?;
                 bounded_len(height, limits)?;
                 self.check_grid_size(id, width, height)?;
@@ -119,6 +119,10 @@ impl Model {
                 self.restore_grid(id)?;
                 let grid = grid_mut(&mut Arc::make_mut(&mut self.state).grids, id)?;
                 let (width, height) = (grid.width, grid.height);
+                if height == 0 {
+                    return Ok(());
+                }
+
                 let row = Arc::new(Row {
                     cells: vec![Cell::default(); width],
                     wrap: false,
@@ -194,18 +198,14 @@ impl Model {
     }
 
     fn check_grid_size(&self, id: GridId, width: usize, height: usize) -> Result<()> {
-        let count = width
-            .checked_mul(height)
-            .ok_or(ProtocolError::Limit("grid cells"))?;
+        let count = Grid::storage_slots(width, height).ok_or(ProtocolError::Limit("grid cells"))?;
         let total = self
             .state
             .grids
             .iter()
             .filter(|(key, _)| **key != id)
             .try_fold(count, |n, (_, g)| {
-                g.width
-                    .checked_mul(g.height)
-                    .and_then(|cells| n.checked_add(cells))
+                n.checked_add(Grid::storage_slots(g.width, g.height)?)
             })
             .ok_or(ProtocolError::Limit("grid cells"))?;
         if total > self.limits.max_cells {

@@ -241,6 +241,29 @@ fn cmdline_nesting_popup_byte_anchor_and_wildmenu_are_retained() {
 }
 
 #[test]
+fn cmdline_positions_fit_the_displayed_text() {
+    let mut model = Model::default();
+    let frames = replay(
+        &mut model,
+        (
+            ("cmdline_show", (((0, "*"),), 2, "", "Prompt: ", 0, 1)),
+            ("flush", ()),
+            ("cmdline_show", (((0, "x"), (1, "界y")), 2, ":", "", 0, 1)),
+            ("flush", ()),
+            ("cmdline_pos", (3, 1)),
+            ("flush", ()),
+            ("cmdline_pos", (4, 1)),
+            ("flush", ()),
+        ),
+    )
+    .unwrap();
+
+    let positions: Vec<_> = frames.iter().map(|f| f.state.cmdlines[&1].pos).collect();
+    assert_eq!(positions, [1, 1, 1, 4]);
+    assert!(frames.iter().all(|f| f.damage.widgets));
+}
+
+#[test]
 fn messages_preserve_channels_replace_append_and_history() {
     let mut model = Model::default();
     let frames = replay(
@@ -484,7 +507,7 @@ fn malformed_known_calls_poison_model_without_panics() {
     assert!(
         replay(
             &mut m,
-            (("cmdline_show", (((0, "日"),), 1, ":", "", 0, 1)),)
+            (("cmdline_show", (((0, "日"),), -1, ":", "", 0, 1)),)
         )
         .is_err()
     );
@@ -492,6 +515,42 @@ fn malformed_known_calls_poison_model_without_panics() {
     assert!(matches!(
         replay(&mut m, (("put", ("x",)),)),
         Err(ProtocolError::LegacyGrid)
+    ));
+}
+
+#[test]
+fn message_grid_position_requires_an_assigned_id() {
+    let mut model = Model::default();
+    let frames = replay(
+        &mut model,
+        (
+            ("msg_set_pos", (0, 23, false, " ", 0, 0)),
+            ("flush", ()),
+            ("grid_resize", (3, 80, 24)),
+            ("msg_set_pos", (3, 23, true, " ", 200, 1)),
+            ("flush", ()),
+        ),
+    )
+    .unwrap();
+    let [before, after]: [Frame; 2] = frames.try_into().unwrap();
+
+    assert!(before.state.placements.is_empty());
+    assert!(!before.damage.layout);
+    assert!(matches!(
+        after.state.placements[&GridId(3)].kind,
+        GridPlacementKind::Message {
+            row: 23,
+            scrolled: true,
+            ..
+        }
+    ));
+
+    assert!(matches!(
+        replay(&mut model, (("msg_set_pos", (-1, 23, false, " ")),)),
+        Err(ProtocolError::Invalid {
+            reason: "invalid grid id",
+            ..
+        })
     ));
 }
 

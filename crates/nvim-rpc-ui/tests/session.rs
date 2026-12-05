@@ -300,6 +300,70 @@ async fn live_repeated_insertion_in_named_buffer_keeps_ui_and_rpc_available() {
 
 #[tokio::test]
 #[ignore = "requires NVIM_BIN pointing to Neovim"]
+async fn live_collapsed_splits_keep_ui_and_rpc_available() {
+    use nvim_rpc_ui::GridPlacementKind;
+
+    let mut command =
+        tokio::process::Command::new(std::env::var_os("NVIM_BIN").expect("set NVIM_BIN"));
+    command.args(["-u", "NONE", "-i", "NONE", "-n"]);
+    let options = UiOptions {
+        ext_linegrid: true,
+        ext_multigrid: true,
+        ..Default::default()
+    };
+
+    timeout(Duration::from_secs(15), async {
+        let mut editor = Embedded::spawn(&mut command, 20, 8, options).await.unwrap();
+        let client = editor.client().clone();
+
+        for (command, horizontal) in [
+            (
+                "set winminheight=0 winheight=1 laststatus=0 | split | wincmd _",
+                true,
+            ),
+            (
+                "set winminwidth=0 winwidth=1 laststatus=0 | vsplit | wincmd |",
+                false,
+            ),
+        ] {
+            client.command(command).await.unwrap();
+
+            loop {
+                let frame = editor.frames().recv().await.unwrap().unwrap();
+                if frame.state.grids.iter().any(|(id, grid)| {
+                    let collapsed = if horizontal {
+                        grid.height == 0
+                    } else {
+                        grid.width == 0
+                    };
+                    collapsed
+                        && matches!(
+                            frame.state.placements.get(id).map(|p| &p.kind),
+                            Some(GridPlacementKind::Normal { width, height, .. })
+                                if (*width, *height) == (grid.width, grid.height)
+                        )
+                }) {
+                    break;
+                }
+            }
+
+            let windows = client
+                .nvim()
+                .request::<api::NvimEval, i64>(("winnr('$')",))
+                .await
+                .unwrap();
+            assert_eq!(windows, 2);
+            client.command("only").await.unwrap();
+        }
+
+        editor.shutdown().await.unwrap();
+    })
+    .await
+    .expect("collapsed split interrupted UI or RPC delivery");
+}
+
+#[tokio::test]
+#[ignore = "requires NVIM_BIN pointing to Neovim"]
 async fn live_implicit_linegrid_and_natural_exit_are_reaped() {
     let mut command =
         tokio::process::Command::new(std::env::var_os("NVIM_BIN").expect("set NVIM_BIN"));

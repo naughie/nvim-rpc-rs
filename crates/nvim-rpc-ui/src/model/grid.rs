@@ -40,6 +40,7 @@ pub struct Row {
 /// A rectangular screen grid, indexed by row and column in cells.
 ///
 /// Its position and visibility are stored separately in [`super::State::placements`].
+/// A collapsed split can have zero width or height.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Grid {
     pub width: usize,
@@ -48,6 +49,11 @@ pub struct Grid {
 }
 
 impl Grid {
+    pub(crate) fn storage_slots(width: usize, height: usize) -> Option<usize> {
+        // Even a row with zero cells still takes a slot in the row vector.
+        width.max(1).checked_mul(height)
+    }
+
     /// Borrows a cell, returning `None` outside the grid.
     pub fn cell(&self, row: usize, col: usize) -> Option<&Cell> {
         self.rows.get(row)?.cells.get(col)

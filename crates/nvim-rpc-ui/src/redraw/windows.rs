@@ -1,5 +1,6 @@
 use super::decode::*;
 use super::reference::placement_window;
+use super::text::shared;
 use super::{Args, Model, Result};
 
 use crate::model::*;
@@ -15,8 +16,8 @@ impl Model {
                 let window = window(next(&mut a)?)?;
                 let row = integer(next(&mut a)?)?;
                 let col = integer(next(&mut a)?)?;
-                let width = size(next(&mut a)?)?;
-                let height = size(next(&mut a)?)?;
+                let width = index(next(&mut a)?)?;
+                let height = index(next(&mut a)?)?;
                 self.placement(
                     id,
                     GridPlacementKind::Normal {
@@ -84,18 +85,21 @@ impl Model {
                 self.damage.layout = true;
             }
             "msg_set_pos" => {
-                let id = grid_id(next(&mut a)?)?;
+                let id = optional_grid_id(next(&mut a)?)?;
                 let row = integer(next(&mut a)?)?;
                 let scrolled = boolean(next(&mut a)?)?;
-                let separator = text(next(&mut a)?, limits)?;
+                let separator = string(next(&mut a)?, limits)?;
                 let zindex = a.next().map(integer).transpose()?.unwrap_or(200);
                 let compindex = a.next().map(integer).transpose()?;
+
+                // Neovim can send a position before assigning a message grid ID.
+                let Some(id) = id else { return Ok(()) };
                 self.placement(
                     id,
                     GridPlacementKind::Message {
                         row,
                         scrolled,
-                        separator,
+                        separator: shared(separator),
                         zindex,
                         compindex,
                     },

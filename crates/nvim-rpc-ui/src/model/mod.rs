@@ -5,6 +5,7 @@ pub use grid::{Cell, Cursor, Grid, GridId, GridPlacement, GridPlacementKind, Row
 mod style;
 pub use style::{DefaultColors, Highlight, HighlightAttributes, HighlightId};
 mod widgets;
+pub(crate) use widgets::cmdline_position;
 pub use widgets::{
     BufferItem, Chunk, Cmdline, CompletionItem, Content, HistoryEntry, Message, Messages,
     PopupAnchor, Popupmenu, Tab, Tabline, Wildmenu,
@@ -57,6 +58,7 @@ pub struct Limits {
     /// a full repaint rather than returning a protocol error.
     pub max_grids: usize,
     /// Maximum total number of cells across all current grids.
+    /// Each row in a zero-width grid counts as one cell for this limit.
     pub max_cells: usize,
     /// Maximum byte length of an individual string, binary value, or extension.
     pub max_string_bytes: usize,
