@@ -40,6 +40,80 @@ async fn send_ui(peer: &mut (impl AsyncWrite + Unpin), method: &str, params: imp
 }
 
 #[tokio::test]
+async fn cursor_below_window_grid_keeps_redraw_and_rpc_available() {
+    use nvim_rpc::mp::encode::primitive::Nil;
+
+    timeout(Duration::from_secs(2), async {
+        let (local, mut peer) = duplex(65536);
+        let (reader, writer) = split(local);
+        let mut connection = connect(reader, writer, ConnectionOptions::default()).unwrap();
+
+        send_ui(
+            &mut peer,
+            "redraw",
+            (
+                ("grid_resize", (1, 80, 24)),
+                ("grid_resize", (2, 80, 22)),
+                ("grid_resize", (3, 80, 24)),
+                ("grid_cursor_goto", (2, 21, 79)),
+                ("flush", ()),
+            ),
+        )
+        .await;
+        let before = connection.frames.recv().await.unwrap().unwrap();
+        let cursor = before.state.cursor.unwrap();
+        assert_eq!((cursor.grid, cursor.row, cursor.col), (GridId(2), 21, 79));
+
+        send_ui(
+            &mut peer,
+            "redraw",
+            (
+                ("grid_cursor_goto", (2, 22, 0)),
+                ("bell", ()),
+                ("flush", ()),
+            ),
+        )
+        .await;
+        let during = connection.frames.recv().await.unwrap().unwrap();
+        let cursor = during.state.cursor.unwrap();
+        assert_eq!((cursor.grid, cursor.row, cursor.col), (GridId(2), 21, 79));
+        assert!(!during.damage.cursor);
+        assert!(matches!(during.events.as_slice(), [Event::Bell]));
+
+        send_ui(
+            &mut peer,
+            "redraw",
+            (("grid_cursor_goto", (2, 21, 0)), ("flush", ())),
+        )
+        .await;
+        let after = connection.frames.recv().await.unwrap().unwrap();
+        let cursor = after.state.cursor.unwrap();
+        assert_eq!((cursor.grid, cursor.row, cursor.col), (GridId(2), 21, 0));
+        assert!(after.damage.cursor);
+
+        let respond = async {
+            let mut receiver = Receiver::new(TokioRead(&mut peer), vec![0; 4096]);
+            let Message::Request(request) = receiver.recv_async().await.unwrap() else {
+                panic!("expected evaluation request");
+            };
+            assert_eq!(request.method.as_slice(), b"nvim_eval");
+            let mut response = Vec::new();
+            response
+                .write_primitive((1u8, request.msgid.0, Nil, 42i64))
+                .consume();
+            peer.write_all(&response).await.unwrap();
+        };
+        let client = connection.client.nvim();
+        let (_, result) = tokio::join!(respond, client.request::<api::NvimEval, i64>(("6 * 7",)));
+        assert_eq!(result.unwrap(), 42);
+
+        connection.close_and_wait().await.unwrap();
+    })
+    .await
+    .unwrap();
+}
+
+#[tokio::test]
 async fn reconnect_restores_the_last_flushed_checkpoint() {
     timeout(Duration::from_secs(2), async {
         let (local, mut peer) = duplex(65536);

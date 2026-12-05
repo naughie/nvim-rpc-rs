@@ -214,6 +214,9 @@ Grid and floating-window coordinates count cells. Command-line cursor positions
 and command-line popup anchors count UTF-8 bytes. Font metrics, text shaping,
 clipping, IME preedit, and conversion to pixel coordinates belong to the backend.
 
+When Neovim reports a cursor move to column zero of the row immediately below a
+known grid, the UI keeps the previous cursor position and continues the redraw.
+
 ### Incremental painting
 
 [`Frame::damage`] describes changes since the preceding published frame, or
