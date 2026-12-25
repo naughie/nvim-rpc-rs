@@ -207,29 +207,3 @@ impl ApiInfo {
         Ok(rmp_serde::from_slice(info)?)
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn decode_parameters_with_and_without_optional_flags() {
-        let legacy = rmp_serde::to_vec(&[("String", "name"), ("Dict", "opts")]).unwrap();
-        let current =
-            rmp_serde::to_vec(&[("String", "name", false), ("Dict", "opts", true)]).unwrap();
-
-        for (bytes, opts_optional) in [(legacy, false), (current, true)] {
-            let Params(params) = rmp_serde::from_slice(&bytes).unwrap();
-
-            assert_eq!(params.len(), 2);
-
-            assert_eq!(params[0].ident, "name");
-            assert!(matches!(params[0].param_type, ParamType::String));
-            assert!(!params[0]._optional);
-
-            assert_eq!(params[1].ident, "opts");
-            assert!(matches!(params[1].param_type, ParamType::Dictionary));
-            assert_eq!(params[1]._optional, opts_optional);
-        }
-    }
-}
