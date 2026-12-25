@@ -76,6 +76,9 @@ impl From<&str> for ParamType {
 pub(super) struct Param {
     pub(super) param_type: ParamType,
     pub(super) ident: String,
+    // Neovim 0.13 adds this flag to function parameters. Generated calls pass all arguments.
+    #[serde(default)]
+    pub(super) _optional: bool,
 }
 
 #[derive(Debug, Deserialize)]

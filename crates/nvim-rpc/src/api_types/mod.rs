@@ -15,7 +15,7 @@ use mp::encode::primitive::ArrayLike;
 /// Encodes an argument list matching an API's parameter markers.
 ///
 /// Tuples through arity 15 are implemented by applying [`Like`] to each
-/// position. For example, `(Buffer, i64, i64, bool, &[&str])` can represent
+/// position. For example, `(Buffer, i64, i64, bool, Array<&[&str]>)` can represent
 /// `nvim_buf_set_lines` parameters. [`crate::Neovim::request()`] checks this
 /// relationship against the selected descriptor's `ApiFn::Params`.
 pub trait Params<Signature> {

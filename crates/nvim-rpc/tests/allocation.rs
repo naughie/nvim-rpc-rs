@@ -72,7 +72,7 @@ fn borrowed_calls_iterators_and_responses_need_no_heap_storage() {
     let response = &[0x94, 1, 7, 0xc0, 0xa5, b'h', b'e', b'l', b'l', b'o'][..];
 
     let count = allocations(|| {
-        nvim.request::<api::NvimBufSetLines>((Buffer(0), 0, -1, true, &lines[..]))
+        nvim.request::<api::NvimBufSetLines>((Buffer(0), 0, -1, true, Array(&lines[..])))
             .unwrap();
         nvim.notify::<api::NvimBufSetLines>((
             Buffer(0),
@@ -105,6 +105,8 @@ fn borrowed_calls_iterators_and_responses_need_no_heap_storage() {
 
 #[test]
 fn collection_like_conversions_need_no_heap_storage() {
+    type Lines = sys::types::ArrayOf<sys::types::String>;
+
     struct Text(String);
 
     impl<'s> Like<sys::types::String> for &'s Text {
@@ -122,26 +124,20 @@ fn collection_like_conversions_need_no_heap_storage() {
     let mut nvim = Neovim::new(StdWrite::new(Cursor::new(&mut output[..])));
 
     let count = allocations(|| {
-        nvim.notify::<api::NvimBufSetLines>((Buffer(0), 0, -1, true, &lines[..]))
+        let slice = <_ as Like<Lines>>::encode(&lines[..]);
+        let array = <_ as Like<Lines>>::encode(Convert(Array(&lines)));
+        let iter = <_ as Like<Lines>>::encode(Convert(ArrayIter(lines.iter())));
+        let tuple = <_ as Like<Lines>>::encode(Convert((&lines[0], &lines[1])));
+
+        nvim.notify::<api::NvimBufSetLines>((Buffer(0), 0, -1, true, slice))
             .unwrap();
-        nvim.notify::<api::NvimBufSetLines>((Buffer(0), 0, -1, true, Convert(Array(&lines))))
+        nvim.notify::<api::NvimBufSetLines>((Buffer(0), 0, -1, true, array))
             .unwrap();
-        nvim.notify::<api::NvimBufSetLines>((
-            Buffer(0),
-            0,
-            -1,
-            true,
-            Convert(ArrayIter(lines.iter())),
-        ))
-        .unwrap();
-        nvim.notify::<api::NvimBufSetLines>((
-            Buffer(0),
-            0,
-            -1,
-            true,
-            Convert((&lines[0], &lines[1])),
-        ))
-        .unwrap();
+        nvim.notify::<api::NvimBufSetLines>((Buffer(0), 0, -1, true, iter))
+            .unwrap();
+        nvim.notify::<api::NvimBufSetLines>((Buffer(0), 0, -1, true, tuple))
+            .unwrap();
+
         nvim.notify::<api::NvimSetVar>(("buffers", Convert(Array(&buffers))))
             .unwrap();
         nvim.request::<api::NvimGetOptionValue>(("number", Convert(Map([(&key, &buffers[0])]))))
