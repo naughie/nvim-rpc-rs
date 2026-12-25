@@ -501,6 +501,7 @@ mod tests {
                     parameters: Params(vec![Param {
                         param_type: ParamType::Ext("Buffer".into()),
                         ident: "buf".into(),
+                        _optional: false,
                     }]),
                     since: 1,
                     deprecated_since: (name == "buffer_line_count").then_some(1),

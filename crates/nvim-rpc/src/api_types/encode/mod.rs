@@ -102,7 +102,11 @@
 //!
 //! Borrowed slices and array references apply [`Like`] to each element for
 //! [`sys::ArrayOf`] arguments. Array references also support [`sys::FixedArrayOf`]
-//! when their length matches the marker. The conversion preserves each borrow:
+//! when their length matches the marker.
+//!
+//! An explicit `ArrayOf<String>` conversion preserves each borrow. The
+//! resulting array of `&str` works with both `ArrayOf<String>` and `Object`
+//! arguments.
 //!
 //! ```
 //! use nvim_rpc::api_types::encode::Like;
@@ -116,8 +120,10 @@
 //! }
 //!
 //! let lines = [Line("first".into()), Line("second".into())];
+//! let encoded = <_ as Like<sys::types::ArrayOf<sys::types::String>>>::encode(&lines[..]);
+//!
 //! let mut nvim = Neovim::new(Vec::new());
-//! nvim.notify::<api::NvimBufSetLines>((Buffer::CURRENT, 0i64, -1i64, true, &lines[..]))
+//! nvim.notify::<api::NvimBufSetLines>((Buffer::CURRENT, 0i64, -1i64, true, encoded))
 //!     .unwrap();
 //! ```
 //!

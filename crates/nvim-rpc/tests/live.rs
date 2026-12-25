@@ -1,7 +1,6 @@
 use nvim_rpc::api_types::{Decode, Params};
 use nvim_rpc::mp::decode::{Array, Object};
-use nvim_rpc::mp::encode::primitive::Nil;
-use nvim_rpc::mp::encode::primitive::State;
+use nvim_rpc::mp::encode::primitive::{Array as EncodeArray, Nil, State};
 use nvim_rpc::mp::encode::{Primitive, StdWrite};
 use nvim_rpc::read::StdRead;
 use nvim_rpc::rpc::Message;
@@ -91,7 +90,8 @@ fn command_eval_buffer_lines_and_byte_strings_round_trip() {
 
     let buffer: Buffer = session.call::<api::NvimCreateBuf, _>((false, true));
     let lines = ["borrowed line", "日本語"];
-    let (): () = session.call::<api::NvimBufSetLines, _>((buffer, 0, -1, true, &lines[..]));
+    let (): () =
+        session.call::<api::NvimBufSetLines, _>((buffer, 0, -1, true, EncodeArray(&lines)));
     let actual: Vec<String> = session.call::<api::NvimBufGetLines, _>((buffer, 0, -1, true));
     assert_eq!(actual, lines);
 

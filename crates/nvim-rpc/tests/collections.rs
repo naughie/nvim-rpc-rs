@@ -332,8 +332,10 @@ fn map_conversion_preserves_pair_count_and_is_lazy() {
 #[test]
 fn converted_collections_work_in_generated_calls() {
     let lines = [Line("a".into()), Line("b".into())];
+    let encoded = <_ as Like<types::ArrayOf<types::String>>>::encode(&lines[..]);
+
     let mut nvim = Neovim::new(Vec::new());
-    nvim.notify::<api::NvimBufSetLines>((Buffer::CURRENT, 0, -1, true, &lines[..]))
+    nvim.notify::<api::NvimBufSetLines>((Buffer::CURRENT, 0, -1, true, encoded))
         .unwrap();
     nvim.notify::<api::NvimGetOptionValue>((
         "number",

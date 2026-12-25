@@ -167,12 +167,13 @@ pub(super) fn gen_rs(api_info: &ApiInfo) -> TokenStream {
         /// [`crate::Neovim::request()`] or [`crate::Neovim::notify()`]:
         ///
         /// ```
+        /// use nvim_rpc::mp::encode::primitive::Array;
         /// use nvim_rpc::{api, Buffer, Neovim};
         ///
         /// let lines = ["first", "second"];
         /// let mut nvim = Neovim::new(Vec::new());
         /// let pending = nvim.request::<api::NvimBufSetLines>((
-        ///     Buffer::CURRENT, 0i64, -1i64, true, &lines[..],
+        ///     Buffer::CURRENT, 0i64, -1i64, true, Array(&lines),
         /// )).unwrap();
         /// assert_eq!(pending.id().0, 0);
         /// ```
@@ -204,6 +205,7 @@ mod tests {
                     .map(|(typ, ident)| Param {
                         param_type: ParamType::from(*typ),
                         ident: (*ident).into(),
+                        _optional: false,
                     })
                     .collect(),
             ),
