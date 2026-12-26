@@ -729,7 +729,7 @@ dependencies = [
 
 [[package]]
 name = "nvim-rpc"
-version = "0.1.5"
+version = "0.2.0"
 dependencies = [
  "futures",
  "futures-io",
@@ -740,7 +740,7 @@ dependencies = [
 
 [[package]]
 name = "nvim-rpc-plugin"
-version = "0.2.1"
+version = "0.3.0"
 dependencies = [
  "bytes",
  "nvim-rpc",
@@ -749,11 +749,11 @@ dependencies = [
 
 [[package]]
 name = "nvim-rpc-sys"
-version = "0.12.7"
+version = "0.13.0"
 
 [[package]]
 name = "nvim-rpc-ui"
-version = "0.1.8"
+version = "0.2.0"
 dependencies = [
  "nvim-rpc",
  "nvim-rpc-plugin",
@@ -992,7 +992,7 @@ dependencies = [
 
 [[package]]
 name = "rmp-bytes"
-version = "0.1.4"
+version = "0.1.5"
 dependencies = [
  "bytes",
  "futures-util",
