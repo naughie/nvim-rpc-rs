@@ -1,9 +1,9 @@
-//! Generated from Neovim 0.12.7 API metadata.
+//! Generated from Neovim 0.13.0 API metadata.
 #![allow(deprecated)]
 /// Neovim version used to generate these descriptors, as `(major, minor, patch)`.
-pub const VERSION: (u16, u16, u16) = (0u16, 12u16, 7u16);
+pub const VERSION: (u16, u16, u16) = (0u16, 13u16, 0u16);
 /// API level reported by the Neovim used for generation.
-pub const API_LEVEL: i64 = 14i64;
+pub const API_LEVEL: i64 = 15i64;
 /// Oldest API level supported by the Neovim used for generation.
 pub const API_COMPATIBLE: i64 = 0i64;
 /// Whether the generated API level was marked as a prerelease.
@@ -180,7 +180,7 @@ pub mod functions {
         pub start: types::Int,
         pub end: types::Int,
         pub strict_indexing: types::Bool,
-        pub replacement: types::ArrayOf<types::String>,
+        pub lines: types::Object,
     }
     impl types::ApiFn for NvimBufSetLines {
         type Params = (
@@ -188,19 +188,14 @@ pub mod functions {
             types::Int,
             types::Int,
             types::Bool,
-            types::ArrayOf<types::String>,
+            types::Object,
         );
         type Return = ();
         const NAME: &str = "nvim_buf_set_lines";
     }
     impl types::ApiMethod for NvimBufSetLines {
         type On = ext_types::Buffer;
-        type Params = (
-            types::Int,
-            types::Int,
-            types::Bool,
-            types::ArrayOf<types::String>,
-        );
+        type Params = (types::Int, types::Int, types::Bool, types::Object);
         type Return = ();
         const NAME: &str = "set_lines";
     }
@@ -212,7 +207,7 @@ pub mod functions {
         pub start_col: types::Int,
         pub end_row: types::Int,
         pub end_col: types::Int,
-        pub replacement: types::ArrayOf<types::String>,
+        pub text: types::Object,
     }
     impl types::ApiFn for NvimBufSetText {
         type Params = (
@@ -221,7 +216,7 @@ pub mod functions {
             types::Int,
             types::Int,
             types::Int,
-            types::ArrayOf<types::String>,
+            types::Object,
         );
         type Return = ();
         const NAME: &str = "nvim_buf_set_text";
@@ -233,7 +228,7 @@ pub mod functions {
             types::Int,
             types::Int,
             types::Int,
-            types::ArrayOf<types::String>,
+            types::Object,
         );
         type Return = ();
         const NAME: &str = "set_text";
@@ -364,15 +359,16 @@ pub mod functions {
     pub struct NvimBufDelKeymap {
         pub mode: types::String,
         pub lhs: types::String,
+        pub opts: types::Dict,
     }
     impl types::ApiFn for NvimBufDelKeymap {
-        type Params = (ext_types::Buffer, types::String, types::String);
+        type Params = (ext_types::Buffer, types::String, types::String, types::Dict);
         type Return = ();
         const NAME: &str = "nvim_buf_del_keymap";
     }
     impl types::ApiMethod for NvimBufDelKeymap {
         type On = ext_types::Buffer;
-        type Params = (types::String, types::String);
+        type Params = (types::String, types::String, types::Dict);
         type Return = ();
         const NAME: &str = "del_keymap";
     }
@@ -554,7 +550,7 @@ pub mod functions {
     ///
     /// Since Neovim API level 7.
     pub struct NvimBufCall {
-        pub fun: types::Ref,
+        pub r#fn: types::Ref,
     }
     impl types::ApiFn for NvimBufCall {
         type Params = (ext_types::Buffer, types::Ref);
@@ -1244,6 +1240,42 @@ pub mod functions {
         type Return = types::Object;
         const NAME: &str = "nvim_notify";
     }
+    /// Signature of [`nvim_win_set_height()`](https://neovim.io/doc/user/api/#nvim_win_set_height()).
+    ///
+    /// Since Neovim API level 1; deprecated since 15.
+    #[deprecated(note = "Deprecated since Neovim API level 15")]
+    pub struct NvimWinSetHeight {
+        pub height: types::Int,
+    }
+    impl types::ApiFn for NvimWinSetHeight {
+        type Params = (ext_types::Window, types::Int);
+        type Return = ();
+        const NAME: &str = "nvim_win_set_height";
+    }
+    impl types::ApiMethod for NvimWinSetHeight {
+        type On = ext_types::Window;
+        type Params = (types::Int,);
+        type Return = ();
+        const NAME: &str = "set_height";
+    }
+    /// Signature of [`nvim_win_set_width()`](https://neovim.io/doc/user/api/#nvim_win_set_width()).
+    ///
+    /// Since Neovim API level 1; deprecated since 15.
+    #[deprecated(note = "Deprecated since Neovim API level 15")]
+    pub struct NvimWinSetWidth {
+        pub width: types::Int,
+    }
+    impl types::ApiFn for NvimWinSetWidth {
+        type Params = (ext_types::Window, types::Int);
+        type Return = ();
+        const NAME: &str = "nvim_win_set_width";
+    }
+    impl types::ApiMethod for NvimWinSetWidth {
+        type On = ext_types::Window;
+        type Params = (types::Int,);
+        type Return = ();
+        const NAME: &str = "set_width";
+    }
     /// Signature of [`nvim_ui_term_event()`](https://neovim.io/doc/user/api/#nvim_ui_term_event()).
     ///
     /// Since Neovim API level 12.
@@ -1418,7 +1450,7 @@ pub mod functions {
     }
     impl types::ApiFn for NvimSetOptionValue {
         type Params = (types::String, types::Object, types::Dict);
-        type Return = ();
+        type Return = types::Object;
         const NAME: &str = "nvim_set_option_value";
     }
     /// Signature of [`nvim_get_all_options_info()`](https://neovim.io/doc/user/api/#nvim_get_all_options_info()).
@@ -2128,18 +2160,13 @@ pub mod functions {
     ///
     /// Since Neovim API level 6.
     pub struct NvimPut {
-        pub lines: types::ArrayOf<types::String>,
+        pub lines: types::Object,
         pub r#type: types::String,
         pub after: types::Bool,
         pub follow: types::Bool,
     }
     impl types::ApiFn for NvimPut {
-        type Params = (
-            types::ArrayOf<types::String>,
-            types::String,
-            types::Bool,
-            types::Bool,
-        );
+        type Params = (types::Object, types::String, types::Bool, types::Bool);
         type Return = ();
         const NAME: &str = "nvim_put";
     }
@@ -2225,9 +2252,10 @@ pub mod functions {
     pub struct NvimDelKeymap {
         pub mode: types::String,
         pub lhs: types::String,
+        pub opts: types::Dict,
     }
     impl types::ApiFn for NvimDelKeymap {
-        type Params = (types::String, types::String);
+        type Params = (types::String, types::String, types::Dict);
         type Return = ();
         const NAME: &str = "nvim_del_keymap";
     }
@@ -2260,6 +2288,18 @@ pub mod functions {
         );
         type Return = ();
         const NAME: &str = "nvim_set_client_info";
+    }
+    /// Signature of [`nvim_chan_set()`](https://neovim.io/doc/user/api/#nvim_chan_set()).
+    ///
+    /// Since Neovim API level 15.
+    pub struct NvimChanSet {
+        pub chan: types::Int,
+        pub config: types::Dict,
+    }
+    impl types::ApiFn for NvimChanSet {
+        type Params = (types::Int, types::Dict);
+        type Return = ();
+        const NAME: &str = "nvim_chan_set";
     }
     /// Signature of [`nvim_get_chan_info()`](https://neovim.io/doc/user/api/#nvim_get_chan_info()).
     ///
@@ -2557,23 +2597,6 @@ pub mod functions {
         type Return = types::Int;
         const NAME: &str = "get_height";
     }
-    /// Signature of [`nvim_win_set_height()`](https://neovim.io/doc/user/api/#nvim_win_set_height()).
-    ///
-    /// Since Neovim API level 1.
-    pub struct NvimWinSetHeight {
-        pub height: types::Int,
-    }
-    impl types::ApiFn for NvimWinSetHeight {
-        type Params = (ext_types::Window, types::Int);
-        type Return = ();
-        const NAME: &str = "nvim_win_set_height";
-    }
-    impl types::ApiMethod for NvimWinSetHeight {
-        type On = ext_types::Window;
-        type Params = (types::Int,);
-        type Return = ();
-        const NAME: &str = "set_height";
-    }
     /// Signature of [`nvim_win_get_width()`](https://neovim.io/doc/user/api/#nvim_win_get_width()).
     ///
     /// Since Neovim API level 1.
@@ -2588,23 +2611,6 @@ pub mod functions {
         type Params = ();
         type Return = types::Int;
         const NAME: &str = "get_width";
-    }
-    /// Signature of [`nvim_win_set_width()`](https://neovim.io/doc/user/api/#nvim_win_set_width()).
-    ///
-    /// Since Neovim API level 1.
-    pub struct NvimWinSetWidth {
-        pub width: types::Int,
-    }
-    impl types::ApiFn for NvimWinSetWidth {
-        type Params = (ext_types::Window, types::Int);
-        type Return = ();
-        const NAME: &str = "nvim_win_set_width";
-    }
-    impl types::ApiMethod for NvimWinSetWidth {
-        type On = ext_types::Window;
-        type Params = (types::Int,);
-        type Return = ();
-        const NAME: &str = "set_width";
     }
     /// Signature of [`nvim_win_get_var()`](https://neovim.io/doc/user/api/#nvim_win_get_var()).
     ///
@@ -2754,7 +2760,7 @@ pub mod functions {
     ///
     /// Since Neovim API level 7.
     pub struct NvimWinCall {
-        pub fun: types::Ref,
+        pub r#fn: types::Ref,
     }
     impl types::ApiFn for NvimWinCall {
         type Params = (ext_types::Window, types::Ref);
@@ -2801,6 +2807,25 @@ pub mod functions {
         type Return = types::Dict;
         const NAME: &str = "text_height";
     }
+    /// Signature of [`nvim_win_resize()`](https://neovim.io/doc/user/api/#nvim_win_resize()).
+    ///
+    /// Since Neovim API level 15.
+    pub struct NvimWinResize {
+        pub width: types::Int,
+        pub height: types::Int,
+        pub opts: types::Dict,
+    }
+    impl types::ApiFn for NvimWinResize {
+        type Params = (ext_types::Window, types::Int, types::Int, types::Dict);
+        type Return = ();
+        const NAME: &str = "nvim_win_resize";
+    }
+    impl types::ApiMethod for NvimWinResize {
+        type On = ext_types::Window;
+        type Params = (types::Int, types::Int, types::Dict);
+        type Return = ();
+        const NAME: &str = "resize";
+    }
     /// Signature of [`buffer_line_count()`](https://neovim.io/doc/user/api/#buffer_line_count()).
     ///
     /// Since Neovim API level 0; deprecated since 1.
@@ -2837,7 +2862,7 @@ pub mod functions {
         pub start: types::Int,
         pub end: types::Int,
         pub strict_indexing: types::Bool,
-        pub replacement: types::ArrayOf<types::String>,
+        pub lines: types::Object,
     }
     impl types::ApiFn for BufferSetLines {
         type Params = (
@@ -2845,7 +2870,7 @@ pub mod functions {
             types::Int,
             types::Int,
             types::Bool,
-            types::ArrayOf<types::String>,
+            types::Object,
         );
         type Return = ();
         const NAME: &str = "buffer_set_lines";
@@ -3114,6 +3139,32 @@ pub mod functions {
         type Params = (types::String,);
         type Return = ();
         const NAME: &str = "vim_report_error";
+    }
+    /// Signature of [`window_set_height()`](https://neovim.io/doc/user/api/#window_set_height()).
+    ///
+    /// Since Neovim API level 0; deprecated since 1.
+    #[deprecated(note = "Deprecated since Neovim API level 1")]
+    pub struct WindowSetHeight {
+        pub win: ext_types::Window,
+        pub height: types::Int,
+    }
+    impl types::ApiFn for WindowSetHeight {
+        type Params = (ext_types::Window, types::Int);
+        type Return = ();
+        const NAME: &str = "window_set_height";
+    }
+    /// Signature of [`window_set_width()`](https://neovim.io/doc/user/api/#window_set_width()).
+    ///
+    /// Since Neovim API level 0; deprecated since 1.
+    #[deprecated(note = "Deprecated since Neovim API level 1")]
+    pub struct WindowSetWidth {
+        pub win: ext_types::Window,
+        pub width: types::Int,
+    }
+    impl types::ApiFn for WindowSetWidth {
+        type Params = (ext_types::Window, types::Int);
+        type Return = ();
+        const NAME: &str = "window_set_width";
     }
     /// Signature of [`tabpage_get_windows()`](https://neovim.io/doc/user/api/#tabpage_get_windows()).
     ///
@@ -3532,19 +3583,6 @@ pub mod functions {
         type Return = types::Int;
         const NAME: &str = "window_get_height";
     }
-    /// Signature of [`window_set_height()`](https://neovim.io/doc/user/api/#window_set_height()).
-    ///
-    /// Since Neovim API level 0; deprecated since 1.
-    #[deprecated(note = "Deprecated since Neovim API level 1")]
-    pub struct WindowSetHeight {
-        pub win: ext_types::Window,
-        pub height: types::Int,
-    }
-    impl types::ApiFn for WindowSetHeight {
-        type Params = (ext_types::Window, types::Int);
-        type Return = ();
-        const NAME: &str = "window_set_height";
-    }
     /// Signature of [`window_get_width()`](https://neovim.io/doc/user/api/#window_get_width()).
     ///
     /// Since Neovim API level 0; deprecated since 1.
@@ -3556,19 +3594,6 @@ pub mod functions {
         type Params = (ext_types::Window,);
         type Return = types::Int;
         const NAME: &str = "window_get_width";
-    }
-    /// Signature of [`window_set_width()`](https://neovim.io/doc/user/api/#window_set_width()).
-    ///
-    /// Since Neovim API level 0; deprecated since 1.
-    #[deprecated(note = "Deprecated since Neovim API level 1")]
-    pub struct WindowSetWidth {
-        pub win: ext_types::Window,
-        pub width: types::Int,
-    }
-    impl types::ApiFn for WindowSetWidth {
-        type Params = (ext_types::Window, types::Int);
-        type Return = ();
-        const NAME: &str = "window_set_width";
     }
     /// Signature of [`window_get_var()`](https://neovim.io/doc/user/api/#window_get_var()).
     ///
@@ -3728,9 +3753,10 @@ pub mod ui_events {
     /// Since Neovim API level 14.
     pub struct Restart {
         pub listen_addr: types::String,
+        pub chan_config: types::Dict,
     }
     impl types::UiEvent for Restart {
-        type Params = (types::String,);
+        type Params = (types::String, types::Dict);
         const NAME: &str = "restart";
     }
     /// Argument markers for the `suspend` UI event.
@@ -4458,9 +4484,10 @@ pub mod ui_events {
     /// Since Neovim API level 12.
     pub struct ErrorExit {
         pub status: types::Int,
+        pub addr: types::String,
     }
     impl types::UiEvent for ErrorExit {
-        type Params = (types::Int,);
+        type Params = (types::Int, types::String);
         const NAME: &str = "error_exit";
     }
 }

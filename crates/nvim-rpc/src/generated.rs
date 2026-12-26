@@ -1,4 +1,4 @@
-//! Generated from Neovim 0.12.7 API metadata.
+//! Generated from Neovim 0.13.0 API metadata.
 #![allow(deprecated)]
 use crate::api_types::encode::Like;
 use crate::sys;
@@ -37,33 +37,34 @@ pub mod api {
         NvimBufGetOption, NvimBufGetText, NvimBufGetVar, NvimBufIsLoaded, NvimBufIsValid,
         NvimBufLineCount, NvimBufSetExtmark, NvimBufSetKeymap, NvimBufSetLines, NvimBufSetMark,
         NvimBufSetName, NvimBufSetOption, NvimBufSetText, NvimBufSetVar, NvimBufSetVirtualText,
-        NvimCallAtomic, NvimCallDictFunction, NvimCallFunction, NvimChanSend, NvimClearAutocmds,
-        NvimCmd, NvimCommand, NvimCommandOutput, NvimCreateAugroup, NvimCreateAutocmd,
-        NvimCreateBuf, NvimCreateNamespace, NvimCreateUserCommand, NvimDelAugroupById,
-        NvimDelAugroupByName, NvimDelAutocmd, NvimDelCurrentLine, NvimDelKeymap, NvimDelMark,
-        NvimDelUserCommand, NvimDelVar, NvimEcho, NvimErrWrite, NvimErrWriteln, NvimEval,
-        NvimEvalStatusline, NvimExec, NvimExec2, NvimExecAutocmds, NvimExecLua, NvimExecuteLua,
-        NvimFeedkeys, NvimGetAllOptionsInfo, NvimGetApiInfo, NvimGetAutocmds, NvimGetChanInfo,
-        NvimGetColorByName, NvimGetColorMap, NvimGetCommands, NvimGetContext, NvimGetCurrentBuf,
-        NvimGetCurrentLine, NvimGetCurrentTabpage, NvimGetCurrentWin, NvimGetHl, NvimGetHlById,
-        NvimGetHlByName, NvimGetHlIdByName, NvimGetHlNs, NvimGetKeymap, NvimGetMark, NvimGetMode,
-        NvimGetNamespaces, NvimGetOption, NvimGetOptionInfo, NvimGetOptionInfo2,
-        NvimGetOptionValue, NvimGetProc, NvimGetProcChildren, NvimGetRuntimeFile, NvimGetVar,
-        NvimGetVvar, NvimInput, NvimInputMouse, NvimListBufs, NvimListChans, NvimListRuntimePaths,
-        NvimListTabpages, NvimListUis, NvimListWins, NvimLoadContext, NvimNotify, NvimOpenTabpage,
-        NvimOpenTerm, NvimOpenWin, NvimOutWrite, NvimParseCmd, NvimParseExpression, NvimPaste,
-        NvimPut, NvimReplaceTermcodes, NvimSelectPopupmenuItem, NvimSetClientInfo,
-        NvimSetCurrentBuf, NvimSetCurrentDir, NvimSetCurrentLine, NvimSetCurrentTabpage,
-        NvimSetCurrentWin, NvimSetDecorationProvider, NvimSetHl, NvimSetHlNs, NvimSetHlNsFast,
-        NvimSetKeymap, NvimSetOption, NvimSetOptionValue, NvimSetVar, NvimSetVvar, NvimStrwidth,
-        NvimSubscribe, NvimTabpageDelVar, NvimTabpageGetNumber, NvimTabpageGetVar,
-        NvimTabpageGetWin, NvimTabpageIsValid, NvimTabpageListWins, NvimTabpageSetVar,
-        NvimTabpageSetWin, NvimUiAttach, NvimUiDetach, NvimUiPumSetBounds, NvimUiPumSetHeight,
-        NvimUiSend, NvimUiSetFocus, NvimUiSetOption, NvimUiTermEvent, NvimUiTryResize,
-        NvimUiTryResizeGrid, NvimUnsubscribe, NvimWinClose, NvimWinDelVar, NvimWinGetBuf,
-        NvimWinGetConfig, NvimWinGetCursor, NvimWinGetHeight, NvimWinGetNumber, NvimWinGetOption,
-        NvimWinGetPosition, NvimWinGetTabpage, NvimWinGetVar, NvimWinGetWidth, NvimWinHide,
-        NvimWinIsValid, NvimWinSetBuf, NvimWinSetConfig, NvimWinSetCursor, NvimWinSetHeight,
+        NvimCallAtomic, NvimCallDictFunction, NvimCallFunction, NvimChanSend, NvimChanSet,
+        NvimClearAutocmds, NvimCmd, NvimCommand, NvimCommandOutput, NvimCreateAugroup,
+        NvimCreateAutocmd, NvimCreateBuf, NvimCreateNamespace, NvimCreateUserCommand,
+        NvimDelAugroupById, NvimDelAugroupByName, NvimDelAutocmd, NvimDelCurrentLine,
+        NvimDelKeymap, NvimDelMark, NvimDelUserCommand, NvimDelVar, NvimEcho, NvimErrWrite,
+        NvimErrWriteln, NvimEval, NvimEvalStatusline, NvimExec, NvimExec2, NvimExecAutocmds,
+        NvimExecLua, NvimExecuteLua, NvimFeedkeys, NvimGetAllOptionsInfo, NvimGetApiInfo,
+        NvimGetAutocmds, NvimGetChanInfo, NvimGetColorByName, NvimGetColorMap, NvimGetCommands,
+        NvimGetContext, NvimGetCurrentBuf, NvimGetCurrentLine, NvimGetCurrentTabpage,
+        NvimGetCurrentWin, NvimGetHl, NvimGetHlById, NvimGetHlByName, NvimGetHlIdByName,
+        NvimGetHlNs, NvimGetKeymap, NvimGetMark, NvimGetMode, NvimGetNamespaces, NvimGetOption,
+        NvimGetOptionInfo, NvimGetOptionInfo2, NvimGetOptionValue, NvimGetProc,
+        NvimGetProcChildren, NvimGetRuntimeFile, NvimGetVar, NvimGetVvar, NvimInput,
+        NvimInputMouse, NvimListBufs, NvimListChans, NvimListRuntimePaths, NvimListTabpages,
+        NvimListUis, NvimListWins, NvimLoadContext, NvimNotify, NvimOpenTabpage, NvimOpenTerm,
+        NvimOpenWin, NvimOutWrite, NvimParseCmd, NvimParseExpression, NvimPaste, NvimPut,
+        NvimReplaceTermcodes, NvimSelectPopupmenuItem, NvimSetClientInfo, NvimSetCurrentBuf,
+        NvimSetCurrentDir, NvimSetCurrentLine, NvimSetCurrentTabpage, NvimSetCurrentWin,
+        NvimSetDecorationProvider, NvimSetHl, NvimSetHlNs, NvimSetHlNsFast, NvimSetKeymap,
+        NvimSetOption, NvimSetOptionValue, NvimSetVar, NvimSetVvar, NvimStrwidth, NvimSubscribe,
+        NvimTabpageDelVar, NvimTabpageGetNumber, NvimTabpageGetVar, NvimTabpageGetWin,
+        NvimTabpageIsValid, NvimTabpageListWins, NvimTabpageSetVar, NvimTabpageSetWin,
+        NvimUiAttach, NvimUiDetach, NvimUiPumSetBounds, NvimUiPumSetHeight, NvimUiSend,
+        NvimUiSetFocus, NvimUiSetOption, NvimUiTermEvent, NvimUiTryResize, NvimUiTryResizeGrid,
+        NvimUnsubscribe, NvimWinClose, NvimWinDelVar, NvimWinGetBuf, NvimWinGetConfig,
+        NvimWinGetCursor, NvimWinGetHeight, NvimWinGetNumber, NvimWinGetOption, NvimWinGetPosition,
+        NvimWinGetTabpage, NvimWinGetVar, NvimWinGetWidth, NvimWinHide, NvimWinIsValid,
+        NvimWinResize, NvimWinSetBuf, NvimWinSetConfig, NvimWinSetCursor, NvimWinSetHeight,
         NvimWinSetHlNs, NvimWinSetOption, NvimWinSetVar, NvimWinSetWidth, NvimWinTextHeight,
         TabpageDelVar, TabpageGetVar, TabpageGetWindow, TabpageGetWindows, TabpageIsValid,
         TabpageSetVar, UiAttach, UiDetach, UiTryResize, VimCallFunction, VimChangeDirectory,
@@ -130,15 +131,15 @@ impl crate::handles::Buffer {
         start: A0,
         end: A1,
         strict_indexing: A2,
-        replacement: A3,
+        lines: A3,
     ) -> crate::Call<sys::functions::NvimBufSetLines, (Self, A0, A1, A2, A3)>
     where
         A0: Like<sys::types::Int>,
         A1: Like<sys::types::Int>,
         A2: Like<sys::types::Bool>,
-        A3: Like<sys::types::ArrayOf<sys::types::String>>,
+        A3: Like<sys::types::Object>,
     {
-        crate::Call::new((self, start, end, strict_indexing, replacement))
+        crate::Call::new((self, start, end, strict_indexing, lines))
     }
     /// Builds a call to [`nvim_buf_set_text()`](https://neovim.io/doc/user/api/#nvim_buf_set_text()).
     ///
@@ -149,16 +150,16 @@ impl crate::handles::Buffer {
         start_col: A1,
         end_row: A2,
         end_col: A3,
-        replacement: A4,
+        text: A4,
     ) -> crate::Call<sys::functions::NvimBufSetText, (Self, A0, A1, A2, A3, A4)>
     where
         A0: Like<sys::types::Int>,
         A1: Like<sys::types::Int>,
         A2: Like<sys::types::Int>,
         A3: Like<sys::types::Int>,
-        A4: Like<sys::types::ArrayOf<sys::types::String>>,
+        A4: Like<sys::types::Object>,
     {
-        crate::Call::new((self, start_row, start_col, end_row, end_col, replacement))
+        crate::Call::new((self, start_row, start_col, end_row, end_col, text))
     }
     /// Builds a call to [`nvim_buf_get_text()`](https://neovim.io/doc/user/api/#nvim_buf_get_text()).
     ///
@@ -240,16 +241,18 @@ impl crate::handles::Buffer {
     /// Builds a call to [`nvim_buf_del_keymap()`](https://neovim.io/doc/user/api/#nvim_buf_del_keymap()).
     ///
     /// Since Neovim API level 6.
-    pub fn del_keymap<A0, A1>(
+    pub fn del_keymap<A0, A1, A2>(
         self,
         mode: A0,
         lhs: A1,
-    ) -> crate::Call<sys::functions::NvimBufDelKeymap, (Self, A0, A1)>
+        opts: A2,
+    ) -> crate::Call<sys::functions::NvimBufDelKeymap, (Self, A0, A1, A2)>
     where
         A0: Like<sys::types::String>,
         A1: Like<sys::types::String>,
+        A2: Like<sys::types::Dict>,
     {
-        crate::Call::new((self, mode, lhs))
+        crate::Call::new((self, mode, lhs, opts))
     }
     /// Builds a call to [`nvim_buf_set_var()`](https://neovim.io/doc/user/api/#nvim_buf_set_var()).
     ///
@@ -657,6 +660,32 @@ impl crate::handles::Window {
     {
         crate::Call::new((self, name, value))
     }
+    /// Builds a call to [`nvim_win_set_height()`](https://neovim.io/doc/user/api/#nvim_win_set_height()).
+    ///
+    /// Since Neovim API level 1; deprecated since 15.
+    #[deprecated(note = "Deprecated since Neovim API level 15")]
+    pub fn set_height<A0>(
+        self,
+        height: A0,
+    ) -> crate::Call<sys::functions::NvimWinSetHeight, (Self, A0)>
+    where
+        A0: Like<sys::types::Int>,
+    {
+        crate::Call::new((self, height))
+    }
+    /// Builds a call to [`nvim_win_set_width()`](https://neovim.io/doc/user/api/#nvim_win_set_width()).
+    ///
+    /// Since Neovim API level 1; deprecated since 15.
+    #[deprecated(note = "Deprecated since Neovim API level 15")]
+    pub fn set_width<A0>(
+        self,
+        width: A0,
+    ) -> crate::Call<sys::functions::NvimWinSetWidth, (Self, A0)>
+    where
+        A0: Like<sys::types::Int>,
+    {
+        crate::Call::new((self, width))
+    }
     /// Builds a call to [`nvim_win_set_config()`](https://neovim.io/doc/user/api/#nvim_win_set_config()).
     ///
     /// Since Neovim API level 6.
@@ -714,35 +743,11 @@ impl crate::handles::Window {
     pub fn get_height(self) -> crate::Call<sys::functions::NvimWinGetHeight, (Self,)> {
         crate::Call::new((self,))
     }
-    /// Builds a call to [`nvim_win_set_height()`](https://neovim.io/doc/user/api/#nvim_win_set_height()).
-    ///
-    /// Since Neovim API level 1.
-    pub fn set_height<A0>(
-        self,
-        height: A0,
-    ) -> crate::Call<sys::functions::NvimWinSetHeight, (Self, A0)>
-    where
-        A0: Like<sys::types::Int>,
-    {
-        crate::Call::new((self, height))
-    }
     /// Builds a call to [`nvim_win_get_width()`](https://neovim.io/doc/user/api/#nvim_win_get_width()).
     ///
     /// Since Neovim API level 1.
     pub fn get_width(self) -> crate::Call<sys::functions::NvimWinGetWidth, (Self,)> {
         crate::Call::new((self,))
-    }
-    /// Builds a call to [`nvim_win_set_width()`](https://neovim.io/doc/user/api/#nvim_win_set_width()).
-    ///
-    /// Since Neovim API level 1.
-    pub fn set_width<A0>(
-        self,
-        width: A0,
-    ) -> crate::Call<sys::functions::NvimWinSetWidth, (Self, A0)>
-    where
-        A0: Like<sys::types::Int>,
-    {
-        crate::Call::new((self, width))
     }
     /// Builds a call to [`nvim_win_get_var()`](https://neovim.io/doc/user/api/#nvim_win_get_var()).
     ///
@@ -835,6 +840,22 @@ impl crate::handles::Window {
         A0: Like<sys::types::Dict>,
     {
         crate::Call::new((self, opts))
+    }
+    /// Builds a call to [`nvim_win_resize()`](https://neovim.io/doc/user/api/#nvim_win_resize()).
+    ///
+    /// Since Neovim API level 15.
+    pub fn resize<A0, A1, A2>(
+        self,
+        width: A0,
+        height: A1,
+        opts: A2,
+    ) -> crate::Call<sys::functions::NvimWinResize, (Self, A0, A1, A2)>
+    where
+        A0: Like<sys::types::Int>,
+        A1: Like<sys::types::Int>,
+        A2: Like<sys::types::Dict>,
+    {
+        crate::Call::new((self, width, height, opts))
     }
 }
 fn encode_ui_options(
