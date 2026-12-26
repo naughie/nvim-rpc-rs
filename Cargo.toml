@@ -9,8 +9,8 @@ repository = "https://github.com/naughie/nvim-rpc-rs"
 
 [workspace.dependencies]
 mp = { version = "0.1.5", path = "crates/rmp-bytes", package = "rmp-bytes" }
-nvim-rpc = { version = "0.1.6", path = "crates/nvim-rpc" }
-nvim-rpc-plugin = { version = "0.2.2", path = "crates/nvim-rpc-plugin" }
+nvim-rpc = { version = "0.2.0", path = "crates/nvim-rpc" }
+nvim-rpc-plugin = { version = "0.3.0", path = "crates/nvim-rpc-plugin" }
 nvim-rpc-sys = { version = "0.13.0", path = "crates/nvim-rpc-sys" }
 
 futures = { version = "0.3", default-features = false }
